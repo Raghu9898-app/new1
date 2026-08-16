@@ -1,0 +1,70 @@
+# =========================================================================
+# VESPER & WREN - Apache configuration for the Heroku PHP buildpack
+# The site is static; Apache serves the files directly and PHP is never
+# invoked. Every block is wrapped in IfModule so a missing module degrades
+# instead of returning a 500.
+# =========================================================================
+
+DirectoryIndex index.html index.php
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Heroku terminates TLS at the router, so %{HTTPS} is always off here and
+  # X-Forwarded-Proto is the only honest source. Unset locally, so this rule
+  # stays dormant outside Heroku.
+  RewriteCond %{HTTP:X-Forwarded-Proto} =http
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+  # /shop also works, not just /shop.html. Existing links and the canonical
+  # tags keep using the .html form.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(.+?)/?$ /$1.html [L]
+</IfModule>
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # The inline theme script in every <head> and the inline style attributes
+  # need 'unsafe-inline'. Everything else is locked to the three origins the
+  # pages actually load from.
+  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' https://images.unsplash.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
+  AddOutputFilterByType DEFLATE application/javascript text/javascript
+  AddOutputFilterByType DEFLATE application/xml image/svg+xml
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  # Nothing is fingerprinted, so a long max-age would strand visitors on a
+  # stale build. Revalidate markup every time; give CSS and JS ten minutes.
+  ExpiresByType text/html "access plus 0 seconds"
+  ExpiresByType application/xml "access plus 0 seconds"
+  ExpiresByType text/plain "access plus 0 seconds"
+  ExpiresByType text/css "access plus 10 minutes"
+  ExpiresByType text/javascript "access plus 10 minutes"
+  ExpiresByType application/javascript "access plus 10 minutes"
+  ExpiresByType image/png "access plus 1 day"
+  ExpiresByType image/jpeg "access plus 1 day"
+  ExpiresByType image/webp "access plus 1 day"
+  ExpiresByType image/svg+xml "access plus 1 day"
+  ExpiresByType image/x-icon "access plus 1 week"
+</IfModule>
+
+<IfModule mod_mime.c>
+  AddCharset utf-8 .html .css .js .xml .txt
+</IfModule>
+
+# Dotfiles, the Composer manifest and any stray config stay private.
+<FilesMatch "^\.|^composer\.(json|lock)$|^Procfile$">
+  Require all denied
+</FilesMatch>

@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# The bag is per-browser and has nothing to index.
+Disallow: /cart.html
+
+Sitemap: https://www.vesperandwren.com/sitemap.xml

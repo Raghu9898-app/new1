@@ -1,0 +1,8 @@
+vendor/
+composer.phar
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.claude/
+.playwright-mcp/
