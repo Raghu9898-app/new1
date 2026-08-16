@@ -26,16 +26,9 @@ DirectoryIndex index.html index.php
 
 ErrorDocument 404 /404.html
 
-<IfModule mod_headers.c>
-  Header always set X-Content-Type-Options "nosniff"
-  Header always set X-Frame-Options "DENY"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
-
-  # The inline theme script in every <head> and the inline style attributes
-  # need 'unsafe-inline'. Everything else is locked to the three origins the
-  # pages actually load from.
-  Header always set Content-Security-Policy "default-src 'self'; img-src 'self' https://images.unsplash.com data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'self'; frame-ancestors 'none'"
-</IfModule>
+# No policy headers are set here. Content-Security-Policy, X-Frame-Options,
+# Referrer-Policy and X-Content-Type-Options were all removed so that nothing
+# in this file can block a third-party script such as Plausible.
 
 <IfModule mod_deflate.c>
   AddOutputFilterByType DEFLATE text/html text/css text/plain text/xml
